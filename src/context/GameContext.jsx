@@ -93,7 +93,8 @@ export const GameProvider = ({ children }) => {
       bonusStats: { strength: 0, dexterity: 0, intellect: 0, endurance: 0, charisma: 0, luck: 0 },
       purchasedSpells: [],
       castleProgress: 0,  // highest floor beaten (0 = none yet, floor 1 available)
-      reignQuestProgress: 0, // highest Reign Quest stage beaten (0–6, 6 = boss defeated)
+      reignQuestProgress: 0, // highest Reign Quest stage beaten (0–6, 6 = boss defeated); resets on replay
+      reignQuestCompleted: false, // true once the boss has ever been beaten — keeps the armoury unlocked
     }
   })
 
@@ -159,7 +160,10 @@ export const GameProvider = ({ children }) => {
             ? { castleProgress: Math.max(prev.castleProgress || 0, battleFloor) }
             : {}
           const reignUpdate = (battleSource === 'reignQuest' && battleFloor)
-            ? { reignQuestProgress: Math.max(prev.reignQuestProgress || 0, battleFloor) }
+            ? {
+                reignQuestProgress: Math.max(prev.reignQuestProgress || 0, battleFloor),
+                reignQuestCompleted: prev.reignQuestCompleted || battleFloor >= 6,
+              }
             : {}
 
           setBattleRewards({

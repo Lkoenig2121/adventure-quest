@@ -4,9 +4,18 @@ import { useGame } from '../context/GameContext'
 
 export default function SwordhavenScreen() {
   const navigate = useNavigate()
-  const { player } = useGame()
+  const { player, updatePlayer } = useGame()
   const [showDialog, setShowDialog] = useState(true)
-  const questDone = (player.reignQuestProgress || 0) >= 6
+  const progress = player.reignQuestProgress || 0
+  // Older saves only have reignQuestProgress, so a full 6/6 also counts as completed
+  const questDone = player.reignQuestCompleted || progress >= 6
+  const questUnderway = progress > 0 && progress < 6
+
+  const handleQuest = () => {
+    // Replaying a finished quest restarts it from stage 1; the armoury stays unlocked
+    if (progress >= 6) updatePlayer({ reignQuestProgress: 0, reignQuestCompleted: true })
+    navigate('/reign-quest')
+  }
 
   return (
     <div className="w-full h-screen relative overflow-hidden" style={{
@@ -161,7 +170,7 @@ export default function SwordhavenScreen() {
             {questDone ? (
               <p style={{ fontSize: 13, color: '#3b2010', fontFamily: 'Georgia,serif', lineHeight: 1.5 }}>
                 "You proved yourself worthy, champion! The Reign armoury is yours to browse.
-                May the Reign Plate serve you well!"
+                And should you crave another challenge, the trials await you once more."
               </p>
             ) : (
               <p style={{ fontSize: 13, color: '#3b2010', fontFamily: 'Georgia,serif', lineHeight: 1.5 }}>
@@ -191,12 +200,12 @@ export default function SwordhavenScreen() {
         </div>
         <div style={{ color: '#e8c882', fontSize: 13, textAlign: 'center', opacity: 0.85 }}>
           {questDone
-            ? 'The Reign armoury is open to you.'
+            ? 'The Reign armoury is open to you, and the quest can be fought again.'
             : 'Ancient desert city — home of the Reign Plate.'}
         </div>
 
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {questDone ? (
+          {questDone && (
             <button
               onClick={() => navigate('/reign-shop')}
               style={{
@@ -208,48 +217,33 @@ export default function SwordhavenScreen() {
             >
               🏆 Reign Armoury
             </button>
-          ) : (
-            <>
-              <button
-                onClick={() => navigate('/reign-quest')}
-                style={{
-                  background: 'linear-gradient(to bottom,#c8860a,#8B5E0A)',
-                  border: '2px solid #4a2c0a', borderRadius: 8, padding: '10px 24px',
-                  color: '#fff2cc', fontWeight: 'bold', fontSize: 15, cursor: 'pointer',
-                  boxShadow: '0 3px 0 #4a2c0a',
-                }}
-              >
-                ⚔️ Accept Quest
-              </button>
-              <button
-                onClick={() => navigate('/town')}
-                style={{
-                  background: 'linear-gradient(to bottom,#666,#444)',
-                  border: '2px solid #4a2c0a', borderRadius: 8, padding: '10px 24px',
-                  color: '#ccc', fontWeight: 'bold', fontSize: 15, cursor: 'pointer',
-                }}
-              >
-                🚪 Leave Town
-              </button>
-            </>
           )}
-          {questDone && (
-            <button
-              onClick={() => navigate('/town')}
-              style={{
-                background: 'linear-gradient(to bottom,#666,#444)',
-                border: '2px solid #4a2c0a', borderRadius: 8, padding: '10px 20px',
-                color: '#ccc', fontWeight: 'bold', fontSize: 14, cursor: 'pointer',
-              }}
-            >
-              🚪 Leave
-            </button>
-          )}
+          <button
+            onClick={handleQuest}
+            style={{
+              background: 'linear-gradient(to bottom,#c8860a,#8B5E0A)',
+              border: '2px solid #4a2c0a', borderRadius: 8, padding: '10px 24px',
+              color: '#fff2cc', fontWeight: 'bold', fontSize: 15, cursor: 'pointer',
+              boxShadow: '0 3px 0 #4a2c0a',
+            }}
+          >
+            {!questDone ? '⚔️ Accept Quest' : questUnderway ? '⚔️ Continue Quest' : '⚔️ Replay Quest'}
+          </button>
+          <button
+            onClick={() => navigate('/town')}
+            style={{
+              background: 'linear-gradient(to bottom,#666,#444)',
+              border: '2px solid #4a2c0a', borderRadius: 8, padding: '10px 24px',
+              color: '#ccc', fontWeight: 'bold', fontSize: 15, cursor: 'pointer',
+            }}
+          >
+            🚪 Leave Town
+          </button>
         </div>
 
-        {!questDone && (player.reignQuestProgress || 0) > 0 && (
+        {questUnderway && (
           <div style={{ color: '#a0d080', fontSize: 12, textAlign: 'center' }}>
-            ✅ Progress: Stage {player.reignQuestProgress} / 6 complete — continue your quest!
+            ✅ Progress: Stage {progress} / 6 complete — continue your quest!
           </div>
         )}
       </div>
