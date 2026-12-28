@@ -259,7 +259,7 @@ export default function ReignQuestScreen() {
               <span style={{ color:'#7c3aed' }}>{sel.xpReward.toLocaleString()}</span></div>
             <div><span style={{ color:'#5c3410', fontWeight:'bold' }}>Gold: </span>
               <span style={{ color:'#b45309' }}>🪙 {sel.goldReward}</span></div>
-            {isBoss && (
+            {isBoss && !player.reignQuestCompleted && !questComplete && (
               <div style={{ marginTop:6, padding:'4px 6px', background:'rgba(245,158,11,0.2)',
                 borderRadius:4, color:'#92400e', fontSize:10, textAlign:'center' }}>
                 🏆 Defeat to unlock<br/>the Reign Armoury!
