@@ -176,3 +176,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .heaven-sun, .heaven-rays, .heaven-cloud, .heaven-mote { animation: none; }
 }
+
+/* ── Printing: let content flow across pages instead of clipping to the screen ── */
+@media print {
+  body {
+    background: none;
+    overflow: visible;
+  }
+
+  #root {
+    width: auto;
+    height: auto;
+  }
+
+  .character-sheet,
+  .character-sheet * {
+    -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+  }
+}
